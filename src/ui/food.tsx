@@ -8,7 +8,7 @@ import { MEALS, MEAL_LABEL } from '../lib/types';
 import { Field, Icon, NumInput, Sheet, numStr, useEnergy, useSheets, useToast } from './core';
 
 export const SOURCE_LABEL: Record<string, string> = {
-  user: 'My food', off: 'Open Food Facts', afcd: 'AFCD', quick: 'Quick add', recipe: 'Recipe',
+  user: 'My food', off: 'Open Food Facts', afcd: 'AFCD', quick: 'Quick add', recipe: 'Recipe', ai: 'AI estimate',
 };
 
 type Describable = Pick<FoodSnapshot, 'brand' | 'preparation' | 'source' | 'per' | 'serving'> & { barcodes?: string[]; density?: number };
@@ -156,24 +156,25 @@ const LABEL_FIELDS: { key: NutrientKey; label: string; unit: string }[] = [
   { key: 'caffeine', label: 'Caffeine', unit: 'mg' },
 ];
 
-export function FoodEditor({ food, barcode, prefillName, onSaved, note }: {
-  food?: Food; barcode?: string; prefillName?: string; onSaved?: (f: Food) => void; note?: ReactNode;
+export function FoodEditor({ food, barcode, prefillName, onSaved, note, draft }: {
+  food?: Food; barcode?: string; prefillName?: string; onSaved?: (f: Food) => void; note?: ReactNode; draft?: LabelInput;
 }) {
   const { pop } = useSheets();
   const toast = useToast();
-  const label = food?.label;
-  const [name, setName] = useState(food?.name ?? prefillName ?? '');
-  const [brand, setBrand] = useState(food?.brand ?? '');
+  const label = food?.label ?? (draft ? { energyUnit: draft.energyUnit, energy: draft.energy, basis: draft.basis, values: draft.values } : undefined);
+  const [name, setName] = useState(food?.name ?? draft?.name ?? prefillName ?? '');
+  const [brand, setBrand] = useState(food?.brand ?? draft?.brand ?? '');
   const [prep, setPrep] = useState(food?.preparation ?? '');
-  const [code, setCode] = useState(barcode ?? food?.barcodes?.[0] ?? '');
+  const [code, setCode] = useState(barcode ?? draft?.barcode ?? food?.barcodes?.[0] ?? '');
   const [basis, setBasis] = useState<Basis>(label?.basis ?? food?.per ?? 'g100');
   const [eUnit, setEUnit] = useState<'kJ' | 'kcal'>(label?.energyUnit ?? 'kJ');
   const [energy, setEnergy] = useState(numStr(label?.energy ?? (food ? (label?.energyUnit === 'kJ' ? undefined : food.nutrients.kcal) : undefined)));
   const src = label?.values ?? food?.nutrients ?? {};
   const [vals, setVals] = useState<Record<string, string>>(Object.fromEntries(LABEL_FIELDS.map((f) => [f.key, numStr(src[f.key])])));
-  const [servLabel, setServLabel] = useState(food?.serving?.label ?? '');
-  const [servAmt, setServAmt] = useState(numStr(food?.serving?.g ?? food?.serving?.mL));
-  const [servUnit, setServUnit] = useState<'g' | 'mL'>(food?.serving?.mL !== undefined ? 'mL' : basis === 'mL100' ? 'mL' : 'g');
+  const srv = food?.serving ?? draft?.serving;
+  const [servLabel, setServLabel] = useState(srv?.label ?? '');
+  const [servAmt, setServAmt] = useState(numStr(srv?.g ?? srv?.mL));
+  const [servUnit, setServUnit] = useState<'g' | 'mL'>(srv?.mL !== undefined ? 'mL' : basis === 'mL100' ? 'mL' : 'g');
   const [density, setDensity] = useState(numStr(food?.density));
   const [units, setUnits] = useState<{ label: string; amt: string; u: 'g' | 'mL' }[]>(
     (food?.units ?? []).map((u) => ({ label: u.label, amt: numStr(u.g ?? u.mL), u: u.mL !== undefined ? 'mL' : 'g' })),
@@ -206,7 +207,7 @@ export function FoodEditor({ food, barcode, prefillName, onSaved, note }: {
   const valid = name.trim().length > 0 && parseNum(energy) !== undefined && (basis !== 'serving' || true);
 
   return (
-    <Sheet title={food ? (food.source === 'afcd' ? 'Copy as my food' : 'Edit food') : 'New food from label'}
+    <Sheet title={food ? (food.source === 'afcd' ? 'Copy as my food' : 'Edit food') : draft ? 'Check label values' : 'New food from label'}
       footer={<button className="btn primary block" disabled={!valid} onClick={save}>Save food</button>}>
       <div className="stack">
         {note}

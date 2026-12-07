@@ -13,6 +13,7 @@ import type { DiaryEntry, Food, FoodSnapshot, Meal, Nutrients, QtyUnit, Recipe, 
 import { MEAL_LABEL } from '../lib/types';
 import { Field, Icon, NumInput, Sheet, numStr, useEnergy, useLive, usePrefs, useSheets, useToast } from './core';
 import { FoodEditor, FoodMeta, MacroLine, MealChips, PortionSheet } from './food';
+import { PhotoSheet } from './photo';
 
 export interface Picked { kind: 'food' | 'recipe'; foodId?: string; recipeId?: string; snapshot: FoodSnapshot; amount: number; unit: QtyUnit }
 
@@ -116,6 +117,7 @@ export function LogSheet({ date, meal: m0, mode = 'log', onPick, allowRecipes = 
         {mode === 'log' && <MealChips meal={meal} onChange={setMeal} />}
         <div className="row">
           <button className="btn grow" onClick={() => push(<ScanSheet date={date} meal={meal} mode={mode} onPick={onPick} />)}><Icon name="scan" /> Scan</button>
+          {mode === 'log' && <button className="btn grow" onClick={() => push(<PhotoSheet date={date} meal={meal} />)}><Icon name="camera" /> Photo</button>}
           <button className="btn grow" onClick={() => push(<FoodEditor prefillName={q} onSaved={(f) => openFood(f)} />)}><Icon name="plus" /> New food</button>
         </div>
       </div>
@@ -415,6 +417,7 @@ export function ScanSheet({ date, meal, mode = 'log', onPick }: { date: string; 
             <div className="small" style={{ marginTop: 4 }}>Enter the details from the package label. It’ll be saved to this barcode and found instantly — even offline — next time.</div>
             <div className="row" style={{ marginTop: 8 }}>
               <button className="btn primary grow" onClick={() => push(<FoodEditor barcode={missing.code} onSaved={(f) => openFood(f)} />)}>Enter label</button>
+              {mode === 'log' && <button className="btn grow" onClick={() => push(<PhotoSheet date={date} meal={meal} initialMode="label" barcode={missing.code} />)}><Icon name="camera" /> Photo of label</button>}
               {missing.reason !== 'notfound' && <button className="btn" onClick={() => lookup(missing.code)}>Retry</button>}
             </div>
           </div>

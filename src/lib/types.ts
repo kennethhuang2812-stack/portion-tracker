@@ -9,7 +9,7 @@ export type Nutrients = Partial<Record<NutrientKey, number>>;
 /** What the nutrient values of a food are expressed per. */
 export type Basis = 'g100' | 'mL100' | 'serving';
 
-export type FoodSource = 'user' | 'off' | 'afcd' | 'quick' | 'recipe';
+export type FoodSource = 'user' | 'off' | 'afcd' | 'quick' | 'recipe' | 'ai';
 
 export interface ServingDef {
   label: string;

@@ -147,3 +147,23 @@ scripts/import_afcd.py   AFCD spreadsheet → public/data/afcd.json
 ```
 
 Apple Shortcuts integration is out of scope for this release.
+
+## Photo logging (Claude vision)
+
+Tap **Photo** on Today, in search, or after a barcode miss. There are two modes:
+
+- **Meal photo.** Take a photo of your plate (it opens the iPhone's rear camera) or choose one from your library. You can add a hint such as "cooked in 1 tbsp oil".
+  - Claude lists each food it can see with an estimated weight in grams and a confidence level.
+  - The app matches each food to your saved foods first, then to the AFCD. If nothing matches, the food is kept as an **AI estimate** using Claude's typical per-100 g values, and anything it couldn't estimate stays unknown.
+  - You review the list before anything is logged: tick items in or out, change grams, swap the matched food, and choose the meal. Each food then becomes a normal diary entry.
+- **Nutrition label.** Photograph the nutrition information panel.
+  - Claude copies the printed values exactly: the per 100 g, per 100 mL or per serving column, kJ or kcal, the serving size, and any barcode number it can see.
+  - The values open in the label form for you to check before saving.
+  - After a barcode miss, the scanned barcode is attached to the new food, so the next scan finds it, even offline.
+
+How it works:
+- The app calls the Claude API (`claude-opus-5-5`, structured JSON output) directly from the browser with **your own Anthropic API key**.
+- The key is stored only in this browser (**Settings → Photo recognition**) and is never included in backups. Create a key at console.anthropic.com; usage is billed to your Anthropic account.
+- Photos are downscaled to at most 1568 px on the long edge, as JPEG, and sent only when you take or choose one. Nothing else from your diary is sent.
+- Photo recognition needs a connection. Offline, the app says so and keeps the photo so you can retry.
+- Portion weights from photos are estimates. Weigh food when it matters.

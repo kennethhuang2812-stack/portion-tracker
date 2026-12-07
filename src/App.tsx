@@ -5,6 +5,7 @@ import { Foods } from './ui/Foods';
 import { LogSheet, QuickAddSheet, RepeatSheet, ScanSheet } from './ui/log';
 import { Progress } from './ui/Progress';
 import { Settings } from './ui/Settings';
+import { PhotoSheet } from './ui/photo';
 import { guessMeal, Today } from './ui/Today';
 
 const TABS = [
@@ -60,6 +61,7 @@ function Shell() {
         <div className="actionbar" role="toolbar" aria-label="Log food">
           <button onClick={() => push(<RepeatSheet ctx={ctx} />)}><Icon name="repeat" />Repeat</button>
           <button className="primary" onClick={() => push(<LogSheet date={date} meal={ctx.meal} />)}><Icon name="search" />Search</button>
+          <button onClick={() => push(<PhotoSheet date={date} meal={ctx.meal} />)}><Icon name="camera" />Photo</button>
           <button onClick={() => push(<ScanSheet date={date} meal={ctx.meal} />)}><Icon name="scan" />Scan</button>
           <button onClick={() => push(<QuickAddSheet ctx={ctx} />)}><Icon name="bolt" />Quick add</button>
         </div>

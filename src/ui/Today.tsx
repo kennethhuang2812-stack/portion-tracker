@@ -78,7 +78,7 @@ export function Today({ date, setDate, goTo }: { date: string; setDate: (d: stri
           ))}
         </div>
         {notes.map((n) => <div key={n} className="note">{n}</div>)}
-        {!tgt && <div className="small muted" style={{ marginTop: 10 }}>No targets set. <button className="btn ghost" style={{ minHeight: 0, padding: 0 }} onClick={() => goTo('settings')}>Set your targets</button></div>}
+        {!tgt && <div className="row between small muted" style={{ marginTop: 10 }}><span>No targets set yet.</span><button className="btn" onClick={() => goTo('settings')}>Set your targets</button></div>}
         {tgt && <div className="tiny muted" style={{ marginTop: 8 }}>{GOAL_LABEL[tgt.goal]} targets from {prettyDate(tgt.from)}</div>}
       </section>
 

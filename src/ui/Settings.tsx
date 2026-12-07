@@ -6,6 +6,7 @@ import { fmt, parseNum } from '../lib/nutrients';
 import { allTargets, GOAL_LABEL, setTargets, targetFor } from '../lib/targets';
 import type { Goal } from '../lib/types';
 import { Field, NumInput, Sheet, numStr, useLive, usePrefs, useSheets, useToast } from './core';
+import { ApiKeySheet, KEY_META } from './photo';
 
 export function Settings() {
   const [targets] = useLive(() => allTargets(), [], []);
@@ -52,6 +53,8 @@ export function Settings() {
         </Field>
         <p className="tiny muted">Converted with 1 kcal = 4.184 kJ. Package labels keep their original values.</p>
       </section>
+
+      <PhotoSettings />
 
       <section className="card stack">
         <h2>Your data</h2>
@@ -176,5 +179,19 @@ function RestoreSheet({ plan }: { plan: ImportPlan }) {
           : 'Replace deletes everything on this device first, then restores the backup exactly.'}</p>
       </div>
     </Sheet>
+  );
+}
+
+function PhotoSettings() {
+  const [key] = useLive(() => store.getMeta<string>(KEY_META), [], undefined);
+  const { push } = useSheets();
+  return (
+    <section className="card">
+      <div className="row between"><h2>Photo recognition</h2><button className="btn" onClick={() => push(<ApiKeySheet />)}>{key ? 'Change key' : 'Set up'}</button></div>
+      <p className="small muted" style={{ marginBottom: 0 }}>
+        {key ? `Claude API key saved on this device (…${key.slice(-4)}).` : 'Log meals and read nutrition labels from photos using Claude. Needs your own Anthropic API key.'}
+        {' '}Photos are only sent when you take or choose one.
+      </p>
+    </section>
   );
 }
