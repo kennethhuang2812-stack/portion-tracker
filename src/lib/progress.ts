@@ -139,6 +139,8 @@ export function dataGaps(daily: DailyWeight[], rolling: RollingPoint[], avg: Int
   } else if (avg.completeDays < 4) {
     gaps.push(`Only ${avg.completeDays} complete day${avg.completeDays === 1 ? '' : 's'} in the last ${periodDays} days — averages from fewer than 4 days are noisy.`);
   }
-  if (avg.completeDays > 0 && avg.proteinHitOf === 0) gaps.push('No protein target set for these days, so target hits can’t be counted.');
+  const unknownProtein = avg.completeDays - avg.proteinDays;
+  if (unknownProtein > 0) gaps.push(`${unknownProtein} complete day${unknownProtein === 1 ? ' has' : 's have'} an entry with unknown protein, so ${unknownProtein === 1 ? 'it’s' : 'they’re'} left out of protein averages and target hits.`);
+  if (avg.proteinDays > 0 && avg.proteinHitOf === 0) gaps.push('No protein target applied on these days, so target hits can’t be counted.');
   return gaps;
 }

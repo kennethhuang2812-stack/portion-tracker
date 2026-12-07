@@ -4,7 +4,7 @@
  * term needed for a request is sent.
  */
 import { kjToKcal } from './nutrients';
-import type { Basis, Food, Nutrients } from './types';
+import type { Basis, Food, Nutrients, ServingDef } from './types';
 
 const FIELDS = [
   'code', 'product_name', 'product_name_en', 'brands', 'quantity', 'product_quantity_unit',
@@ -63,7 +63,7 @@ export function offToFood(p: Raw): Food | null {
   else if (has(perServ)) { per = 'serving'; chosen = perServ; }
   else return null;
 
-  const serving = servQty
+  const serving: ServingDef | undefined = servQty
     ? { label: String(p.serving_size || 'serving'), ...(servUnit === 'ml' ? { mL: servQty } : { g: servQty }) }
     : undefined;
   // A per-100 mL food with a gram serving can't be converted without density: drop the serving.

@@ -1,0 +1,149 @@
+# Portion — food & progress log
+
+A local-first calorie, protein and nutrition tracker built for an iPhone in Australia.
+No account and no server: your diary lives in your browser's IndexedDB. You can install it on the Home Screen, and it works offline after the first load.
+
+- **Today**: energy and protein shown large, with carbs, fat and fibre against your own targets. Meals are grouped as breakfast, lunch, dinner and snacks. You can edit, move, copy, delete (with undo), and mark a day complete or reopen it.
+- **Fast logging**: Repeat, Search, Scan and Quick add sit in a bar just above the tabs. Recent foods and saved meals appear before general results.
+  - *Repeat yesterday's lunch in two taps*: tap **Repeat**, then tap **Yesterday · Lunch**. If that meal is still empty today, the meal card also shows a one-tap **Repeat yesterday** button.
+  - Each repeated item is an independent copy. Tap the rice, change it to 220 g, and only today's entry changes.
+- **Foods**:
+  - Generic Australian foods from the AFCD.
+  - Branded products and barcodes from Open Food Facts.
+  - Your own foods entered from package labels (kJ or kcal, per 100 g, per 100 mL or per serving).
+  - Recipes with a cooked batch weight, and saved meals.
+- **Progress**:
+  - Weigh-ins in kg, with a clearly labelled 7-day rolling average.
+  - Average intake from *complete* days only, protein target hit rate, and a week-by-week table of intake beside the trend.
+  - Plain-language notes on what data is missing.
+- **Settings**: goal and targets with an effective date, kcal/kJ display, JSON backup and restore, CSV diary export, and data-source credits.
+
+## Run locally
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit/integration tests (vitest + fake-indexeddb)
+npm run build      # type-check + production build into dist/
+npm run preview    # serve the production build (service worker active)
+```
+
+To try it on your iPhone from your computer, run `npm run dev -- --host`. Then open the shown LAN address in Safari.
+Camera access needs HTTPS, so test scanning on the deployed site. Manual barcode entry works anywhere.
+
+## Deploy to GitHub Pages
+
+1. Push this repository to GitHub, with `main` as the default branch.
+2. Open **Settings → Pages** and set **Source: GitHub Actions**.
+3. Push to `main`. `.github/workflows/deploy.yml` installs dependencies, runs the tests, builds and publishes `dist/`.
+4. Open `https://<user>.github.io/<repo>/` in Safari. Tap **Share → Add to Home Screen**.
+
+The app works from any repository subpath without configuration:
+- Vite builds with `base: './'`, so every asset URL is relative.
+- Routing is hash-based (`#/today`, `#/foods`, and so on), so GitHub Pages never needs to resolve app routes. A copy of `index.html` is also written as `404.html`.
+- `sw.js` is generated at build time with a precache list of every built file, using relative URLs. It is registered with the build's base as its scope.
+- `manifest.webmanifest` uses relative `start_url` and `scope`.
+
+### Offline behaviour
+
+After one online visit, the service worker caches:
+- the app shell
+- the barcode scanner code
+- the AFCD dataset (`data/afcd.json`, about 600 KB)
+
+Diary entry, saved-food and recent search, AFCD search, recipes, saved meals and barcodes you saved earlier all work offline.
+Open Food Facts lookups need a network connection. If a lookup fails, the barcode or search text you entered is kept, and you're offered manual label entry.
+
+Updates: a new deploy produces a new service-worker version. It activates on the next launch, and old caches are deleted.
+
+## Back up your data (do this before changing phones)
+
+Data is stored **only on this device, in this browser**. A Home Screen app on iPhone has storage that is separate from Safari tabs.
+Safari may also clear website data that hasn't been used for a long time.
+
+1. Go to **Settings → Download full backup (JSON)**. Save the file to iCloud Drive or Files.
+2. On the new device or browser, open the app and go to **Settings → Restore from backup…**.
+   - The file is validated completely before anything is changed. You'll see how many records are new, changed or the same.
+   - **Merge** upserts records by ID, so restoring the same backup twice never creates duplicates.
+   - **Replace** clears the device first.
+3. **Export diary (CSV)** gives a spreadsheet-friendly diary: one row per entry, with kcal, kJ, macros and day status.
+
+## Design decisions
+
+### Entries are snapshots
+
+Each diary entry stores:
+- a frozen copy of the food data it was calculated from (name, brand, preparation, basis, nutrients, serving and density)
+- the amount and unit
+- the calculated nutrients
+
+Editing a food, correcting a label, editing a recipe or refreshing an online product never changes past entries. When an entry's source has changed since it was logged, the entry editor shows **Update this entry to current data**.
+
+### Saved meal vs recipe
+
+- A **saved meal** is a list of separate foods. Logging it creates one entry per item, and each amount can be changed on its own. Example: chicken, rice and yoghurt.
+- A **recipe** sums its weighed ingredients. Once you give the cooked batch weight, it is treated as "per 100 g of finished dish", and a 300 g portion gets 300/1200 of the batch. With servings it can also be logged per serving. Example: a curry.
+
+### Units and conversions
+
+Every food states its basis: per 100 g, per 100 mL, or per serving.
+- Grams and millilitres are only converted when the food has a known density, from the AFCD specific gravity or entered from a label.
+- Otherwise a per-100 mL food can only be logged in mL or in servings that are defined in mL.
+- Energy is stored in kcal and shown in kcal or kJ, using 1 kcal = 4.184 kJ. The original label values (kJ or kcal, and their basis) are kept on the food.
+
+### Unknown is not zero
+
+Missing nutrients stay missing; they are never stored as 0. Totals report how many entries lack a value, for example "112 g protein logged · 1 entry missing protein". Recipes leave a nutrient unknown if any ingredient lacks it.
+
+### Day completeness
+
+Days are *unlogged*, *partial* (has entries) or *complete* (you marked it). Intake averages use complete days only, so unlogged days add no zeros.
+Protein averages and target hit rates also leave out complete days that contain an entry with unknown protein.
+
+### Trend
+
+The weight trend is a simple trailing 7-calendar-day mean of daily weigh-ins, and needs at least 3 weigh-ins in the window. It is **not** an energy-expenditure model or a coaching algorithm. You review it and change targets yourself, from a date you choose.
+
+No body weight, calorie target or protein target is built in.
+
+## Data sources and licences
+
+| Source | Used for | Licence |
+|---|---|---|
+| [Australian Food Composition Database – Release 3](https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd), © Food Standards Australia New Zealand | Generic foods (1,588 per 100 g profiles + 213 per 100 mL liquid profiles), densities from specific gravity | [CC BY 4.0](https://www.foodstandards.gov.au/legal-policies/copyright) |
+| [Open Food Facts](https://world.openfoodfacts.org) | Barcode lookup and branded-product search (on demand, not bundled) | Database: ODbL; contents: Database Contents Licence |
+
+Only the barcode or the search text is sent to Open Food Facts. Nothing else leaves the device.
+Branding, the icon and the code are original. Portion isn't affiliated with FSANZ, Open Food Facts or any other tracker.
+
+### Re-importing the AFCD
+
+`public/data/afcd.json` is generated from the official spreadsheets:
+
+```bash
+# 1. Download from https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/data-files
+#    "AFCD Release 3 - Nutrient profiles.xlsx" and "AFCD Release 3 - Food Details.xlsx"
+pip install openpyxl
+python3 scripts/import_afcd.py "AFCD Release 3 - Nutrient profiles.xlsx" "AFCD Release 3 - Food Details.xlsx"
+```
+
+The importer:
+- reads the *per 100 g* sheet and the *per 100 mL* liquids sheet
+- maps columns by header name, so a renamed column is reported rather than silently misread
+- uses "Energy with dietary fibre, equated (kJ)" for energy
+- takes density from "Specific Gravity"
+- keeps blank cells as unknown
+
+The app bundles the JSON; no sample or invented food data is shipped.
+
+## Project layout
+
+```
+src/lib/      domain logic (no UI): portion maths, diary ops, recipes, search, OFF/AFCD mapping, progress, backup
+src/ui/       React screens and sheets (Today, Foods, Progress, Settings, log/scan/quick-add, editors)
+src/test/     vitest suite, run against an in-memory IndexedDB
+src/sw-template.js   service worker template (precache list injected at build)
+scripts/import_afcd.py   AFCD spreadsheet → public/data/afcd.json
+```
+
+Apple Shortcuts integration is out of scope for this release.
