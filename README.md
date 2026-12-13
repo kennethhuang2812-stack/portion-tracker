@@ -33,10 +33,16 @@ Camera access needs HTTPS, so test scanning on the deployed site. Manual barcode
 
 ## Deploy to GitHub Pages
 
-1. Push this repository to GitHub, with `main` as the default branch.
-2. Open **Settings → Pages** and set **Source: GitHub Actions**.
-3. Push to `main`. `.github/workflows/deploy.yml` installs dependencies, runs the tests, builds and publishes `dist/`.
-4. Open `https://<user>.github.io/<repo>/` in Safari. Tap **Share → Add to Home Screen**.
+Live at **https://kennethhuang2812-stack.github.io/portion-tracker/**
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which:
+1. installs dependencies and runs the tests
+2. builds the app
+3. publishes `dist/` to the `gh-pages` branch
+
+GitHub Pages serves that branch (**Settings → Pages → Deploy from a branch → `gh-pages` / root**). Updates appear a minute or two after the push.
+
+To install on iPhone, open the site in Safari and tap **Share → Add to Home Screen**.
 
 The app works from any repository subpath without configuration:
 - Vite builds with `base: './'`, so every asset URL is relative.
