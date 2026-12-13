@@ -62,6 +62,16 @@ Open Food Facts lookups need a network connection. If a lookup fails, the barcod
 
 Updates: a new deploy produces a new service-worker version. It activates on the next launch, and old caches are deleted.
 
+## Targets link
+
+A link can open **Settings → Targets** with the numbers already filled in. Nothing is saved until you check them and tap **Save**, and the targets apply from today unless you change the date:
+
+```
+https://<you>.github.io/portion-tracker/#/settings?targets=goal:maintain,kcal:3200,protein:210,carbs:410,fat:80,fibre:35
+```
+
+Keys: `goal` (`lose` | `maintain` | `gain`), `kcal` or `kj`, `protein`, `carbs`, `fat`, `fibre`. Any key you leave out stays blank.
+
 ## Back up your data (do this before changing phones)
 
 Data is stored **only on this device, in this browser**. A Home Screen app on iPhone has storage that is separate from Safari tabs.

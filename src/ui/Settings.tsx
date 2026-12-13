@@ -13,6 +13,12 @@ export function Settings() {
   const current = targetFor(targets, today());
   const { prefs, setPrefs } = usePrefs();
   const { push } = useSheets();
+  useEffect(() => {
+    const preset = presetFromHash(location.hash);
+    if (!preset) return;
+    history.replaceState(null, '', '#/settings');
+    push(<TargetSheet preset={preset} />);
+  }, []);
   const toast = useToast();
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [lastBackup] = useLive(() => store.getMeta<string>('lastBackup'), [], undefined);
@@ -107,9 +113,26 @@ export function Settings() {
   );
 }
 
-function TargetSheet({ initial }: { initial?: import('../lib/types').TargetPeriod }) {
+/** Reads a shared targets link: #/settings?targets=goal:maintain,kcal:3200,protein:210,carbs:410,fat:80,fibre:35 */
+export function presetFromHash(hash: string): Partial<import('../lib/types').TargetPeriod> | null {
+  const q = hash.split('?')[1];
+  if (!q) return null;
+  const raw = new URLSearchParams(q).get('targets');
+  if (!raw) return null;
+  const out: Record<string, unknown> = {};
+  for (const part of raw.split(',')) {
+    const [k, v] = part.split(':').map((x) => x?.trim());
+    if (!k || !v) continue;
+    if (k === 'goal') { if (v === 'lose' || v === 'maintain' || v === 'gain') out.goal = v; continue; }
+    if (k === 'kj') { const n = Number(v); if (n > 0 && n < 100000) out.kcal = Math.round(n / 4.184); continue; }
+    if (['kcal', 'protein', 'carbs', 'fat', 'fibre'].includes(k)) { const n = Number(v); if (n > 0 && n < 100000) out[k] = n; }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function TargetSheet({ initial, preset }: { initial?: import('../lib/types').TargetPeriod; preset?: Partial<import('../lib/types').TargetPeriod> }) {
   const [targets] = useLive(() => allTargets(), [], []);
-  const base = initial ?? targetFor(targets, today());
+  const base = preset ?? initial ?? targetFor(targets, today());
   const { pop } = useSheets();
   const toast = useToast();
   const [from, setFrom] = useState(initial?.from ?? today());
