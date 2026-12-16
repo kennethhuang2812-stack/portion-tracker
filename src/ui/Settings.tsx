@@ -7,6 +7,7 @@ import { allTargets, GOAL_LABEL, setTargets, targetFor } from '../lib/targets';
 import type { Goal } from '../lib/types';
 import { Field, NumInput, Sheet, numStr, useLive, usePrefs, useSheets, useToast } from './core';
 import { ApiKeySheet, KEY_META } from './photo';
+import { HevySettings } from './training';
 
 export function Settings() {
   const [targets] = useLive(() => allTargets(), [], []);
@@ -61,6 +62,8 @@ export function Settings() {
       </section>
 
       <PhotoSettings />
+
+      <HevySettings />
 
       <section className="card stack">
         <h2>Your data</h2>
