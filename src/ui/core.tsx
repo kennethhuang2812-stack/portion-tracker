@@ -85,6 +85,16 @@ export function ToastHost({ children }: { children: ReactNode }) {
     setMsg(m);
     timer.current = window.setTimeout(() => setMsg((cur) => (cur?.id === m.id ? null : cur)), action ? 7000 : 3000);
   }, []);
+  // Never fail silently: any save or load that throws shows a message.
+  useEffect(() => {
+    const onErr = (ev: PromiseRejectionEvent) => {
+      const r = ev.reason as { name?: string; message?: string } | undefined;
+      if (r?.name === 'AbortError') return;
+      show(`Something went wrong: ${r?.message || r?.name || 'unknown error'}. Close and reopen the app, then try again.`);
+    };
+    window.addEventListener('unhandledrejection', onErr);
+    return () => window.removeEventListener('unhandledrejection', onErr);
+  }, [show]);
   return (
     <ToastCtx.Provider value={show}>
       {children}

@@ -38,9 +38,26 @@ export function db() {
         d.createObjectStore('days', { keyPath: 'date' });
         d.createObjectStore('meta');
       },
-    });
+      // iOS closes IndexedDB connections when the app is backgrounded ("Connection to Indexed
+      // Database server lost"); forget the dead connection so the next call reopens it.
+      terminated() { dbp = null; },
+      blocking(_cur, _next, ev) { (ev.target as IDBDatabase).close(); dbp = null; },
+    }).catch((e) => { dbp = null; throw e; });
   }
   return dbp;
+}
+
+/** Run a database call; if the connection has died (iOS), reopen once and retry. */
+async function run<T>(fn: (d: IDBPDatabase<Schema>) => Promise<T>): Promise<T> {
+  try {
+    return await fn(await db());
+  } catch (e) {
+    const name = (e as DOMException)?.name;
+    if (name === 'ConstraintError' || name === 'DataError' || name === 'DataCloneError') throw e;
+    try { (await dbp)?.close(); } catch { /* already gone */ }
+    dbp = null;
+    return fn(await db());
+  }
 }
 
 // ---------- change notifications for the UI ----------
@@ -61,49 +78,58 @@ export function uid(): string {
 
 // ---------- generic helpers ----------
 export async function put<S extends Exclude<StoreName, 'meta'>>(store: S, value: Schema[S]['value']) {
-  await (await db()).put(store, value as never);
+  await run((d) => d.put(store, value as never));
   notify();
 }
 export async function del(store: Exclude<StoreName, 'meta'>, key: string) {
-  await (await db()).delete(store, key);
+  await run((d) => d.delete(store, key));
   notify();
 }
 export async function all<S extends Exclude<StoreName, 'meta'>>(store: S): Promise<Schema[S]['value'][]> {
-  return (await db()).getAll(store) as Promise<Schema[S]['value'][]>;
+  return run((d) => d.getAll(store)) as Promise<Schema[S]['value'][]>;
 }
 export async function get<S extends Exclude<StoreName, 'meta'>>(store: S, key: string): Promise<Schema[S]['value'] | undefined> {
-  return (await db()).get(store, key) as Promise<Schema[S]['value'] | undefined>;
+  return run((d) => d.get(store, key)) as Promise<Schema[S]['value'] | undefined>;
 }
 export async function getMeta<T>(key: string): Promise<T | undefined> {
-  return (await (await db()).get('meta', key)) as T | undefined;
+  return (await run((d) => d.get('meta', key))) as T | undefined;
 }
 export async function setMeta(key: string, value: unknown) {
-  await (await db()).put('meta', value, key);
+  await run((d) => d.put('meta', value, key));
   notify();
 }
 
 // ---------- specific queries ----------
 export async function entriesOn(date: string): Promise<DiaryEntry[]> {
-  const list = await (await db()).getAllFromIndex('entries', 'date', date);
+  const list = await run((d) => d.getAllFromIndex('entries', 'date', date));
   return list.sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
 }
 export async function entriesBetween(from: string, to: string): Promise<DiaryEntry[]> {
-  return (await db()).getAllFromIndex('entries', 'date', IDBKeyRange.bound(from, to));
+  return run((d) => d.getAllFromIndex('entries', 'date', IDBKeyRange.bound(from, to)));
 }
 export async function foodByBarcode(code: string): Promise<Food | undefined> {
-  return (await db()).getFromIndex('foods', 'barcode', code);
+  return run((d) => d.getFromIndex('foods', 'barcode', code));
 }
 export async function dayStatus(date: string): Promise<DayStatus | undefined> {
-  return (await db()).get('days', date);
+  return run((d) => d.get('days', date));
 }
 
 export async function putMany(store: Exclude<StoreName, 'meta'>, values: unknown[]) {
-  const tx = (await db()).transaction(store, 'readwrite');
-  await Promise.all([...values.map((v) => tx.store.put(v as never)), tx.done]);
+  await run(async (d) => {
+    const tx = d.transaction(store, 'readwrite');
+    await Promise.all([...values.map((v) => tx.store.put(v as never)), tx.done]);
+  });
   notify();
 }
 export async function deleteMany(store: Exclude<StoreName, 'meta'>, keys: string[]) {
-  const tx = (await db()).transaction(store, 'readwrite');
-  await Promise.all([...keys.map((k) => tx.store.delete(k)), tx.done]);
+  await run(async (d) => {
+    const tx = d.transaction(store, 'readwrite');
+    await Promise.all([...keys.map((k) => tx.store.delete(k)), tx.done]);
+  });
   notify();
+}
+
+// Coming back to the app (iOS may have dropped the connection meanwhile): reload what's on screen.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') notify(); });
 }

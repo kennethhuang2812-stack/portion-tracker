@@ -138,8 +138,8 @@ a { color: var(--accent); }
 /* sheets */
 .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.38); z-index: 40; animation: fade 0.15s ease; }
 .sheet {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; background: var(--bg); border-radius: 18px 18px 0 0;
-  max-height: calc(100dvh - var(--safe-t) - 8px); height: calc(100dvh - var(--safe-t) - 8px); display: flex; flex-direction: column;
+  position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 41; background: var(--bg); border-radius: 18px 18px 0 0;
+  max-height: calc(var(--vvh, 100dvh) - var(--safe-t) - 8px); height: calc(var(--vvh, 100dvh) - var(--safe-t) - 8px); display: flex; flex-direction: column;
   max-width: 640px; margin: 0 auto; animation: up 0.2s ease;
 }
 .sheet.short { height: auto; }
