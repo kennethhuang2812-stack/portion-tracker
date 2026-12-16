@@ -1,0 +1,70 @@
+{
+  "about": "Recipe ideas catalogue for Portion. Added to each morning; see docs/recipe-ideas.md. Recipes are written for this app, inspired by the linked sources.",
+  "ideas": [
+    {
+      "id": "chicken-lentil-roast-pumpkin-bowls",
+      "added": "2026-12-16",
+      "title": "Chicken, lentil & roast pumpkin meal-prep bowls",
+      "why": "Lean chicken plus green lentils gives a big protein hit, and the lentils, pumpkin and veg bring the fibre. Makes four lunches that keep 3–4 days in the fridge.",
+      "servings": 4,
+      "minutes": 50,
+      "tags": ["meal prep", "lunch", "high fibre"],
+      "ingredients": [
+        { "text": "800 g chicken breast, raw", "afcd": "F002594", "g": 800 },
+        { "text": "240 g dry green lentils, rinsed", "afcd": "F005181", "g": 240 },
+        { "text": "600 g butternut pumpkin, peeled and cubed", "afcd": "F007535", "g": 600 },
+        { "text": "2 red capsicums (300 g), chopped", "afcd": "F002247", "g": 300 },
+        { "text": "2 zucchini (300 g), chopped", "afcd": "F009775", "g": 300 },
+        { "text": "1 red onion (150 g), wedged", "afcd": "F009800", "g": 150 },
+        { "text": "120 g baby spinach", "afcd": "F008749", "g": 120 },
+        { "text": "80 g feta, crumbled", "afcd": "F002452", "g": 80 },
+        { "text": "1½ tbsp olive oil (20 g)", "afcd": "F006177", "g": 20 },
+        { "text": "Juice of 1 lemon (40 g)", "afcd": "F004726", "g": 40 },
+        { "text": "3 garlic cloves (10 g), crushed", "afcd": "F004193", "g": 10 },
+        { "text": "2 tsp ground cumin (4 g)", "afcd": "F003327", "g": 4 },
+        { "text": "2 tsp smoked paprika (4 g)", "afcd": "F006316", "g": 4 },
+        { "text": "Salt and pepper to taste" }
+      ],
+      "steps": [
+        "Heat the oven to 210 °C (190 °C fan). Toss the pumpkin, capsicum, zucchini and onion with half the oil, half the cumin and paprika, salt and pepper. Roast on two trays for 30–35 minutes.",
+        "Meanwhile simmer the lentils in plenty of water for 20–25 minutes until just tender (not mushy). Drain.",
+        "Rub the chicken with the remaining oil, spices and garlic. Bake on the top shelf for the last 20–22 minutes of the veg (or pan-fry 5–6 minutes a side) until 74 °C inside. Rest 5 minutes and slice.",
+        "Toss the warm lentils with the lemon juice and spinach so it wilts slightly.",
+        "Divide lentils, veg and chicken between 4 containers and top with feta. Weigh the whole batch before dividing if you want to log by grams."
+      ],
+      "sources": [
+        { "name": "Real Food Whole Life – Lentil chicken salad", "url": "https://realfoodwholelife.com/recipes/lentil-chicken-salad/" },
+        { "name": "Fitness Blender – High-protein lentil stew with chicken", "url": "https://fitnessblender.com/articles/high-protein-lentil-stew-with-chicken" }
+      ]
+    },
+    {
+      "id": "high-fibre-protein-overnight-oats",
+      "added": "2026-12-16",
+      "title": "High-fibre protein overnight oats with raspberries",
+      "why": "Oats, chia and linseed stack up the fibre; whey, yoghurt and milk push protein past 40 g. Mix it the night before and grab it on the way to the gym.",
+      "servings": 1,
+      "minutes": 5,
+      "tags": ["breakfast", "no cook", "high fibre"],
+      "ingredients": [
+        { "text": "50 g rolled oats", "afcd": "F006143", "g": 50 },
+        { "text": "150 g natural yoghurt (or Greek yoghurt for more protein)", "afcd": "F009694", "g": 150 },
+        { "text": "150 mL skim milk", "afcd": "F005637-ml", "g": 150 },
+        { "text": "1 scoop (30 g) whey protein", "afcd": "F007493", "g": 30 },
+        { "text": "1 tbsp chia seeds (15 g)", "afcd": "F008209", "g": 15 },
+        { "text": "1 tbsp ground linseed (10 g)", "afcd": "F008210", "g": 10 },
+        { "text": "80 g frozen raspberries", "afcd": "F007618", "g": 80 },
+        { "text": "Pinch of cinnamon", "afcd": "F002963", "g": 1 }
+      ],
+      "steps": [
+        "In a jar, whisk the whey into the milk until smooth.",
+        "Stir in the yoghurt, oats, chia, linseed and cinnamon.",
+        "Top with the frozen raspberries, seal and refrigerate overnight (at least 4 hours).",
+        "Stir before eating; add a splash of milk if it's too thick."
+      ],
+      "sources": [
+        { "name": "Hungry Healthy Happy – High fibre overnight oats", "url": "https://hungryhealthyhappy.com/high-fibre-overnight-oats/" },
+        { "name": "Diabetes Australia – Chia and raspberry overnight oats", "url": "https://www.diabetesaustralia.com.au/recipe/chia-and-raspberry-overnight-oats/" }
+      ]
+    }
+  ]
+}
