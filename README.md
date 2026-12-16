@@ -72,6 +72,10 @@ https://<you>.github.io/portion-tracker/#/settings?targets=goal:maintain,kcal:32
 
 Keys: `goal` (`lose` | `maintain` | `gain`), `kcal` or `kj`, `protein`, `carbs`, `fat`, `fibre`. Any key you leave out stays blank.
 
+## Recipe ideas
+
+**Foods → Ideas** is a growing catalogue of high-protein, high-fibre recipes from `public/data/ideas.json`. A scheduled task adds two each morning; the rules it follows are in [docs/recipe-ideas.md](docs/recipe-ideas.md). Nutrition per serving is calculated from the AFCD foods each ingredient points to, never typed in. **Save to my recipes** copies an idea into your own Recipes so you can log it by serving (or weigh the cooked batch for grams).
+
 ## Back up your data (do this before changing phones)
 
 Data is stored **only on this device, in this browser**. A Home Screen app on iPhone has storage that is separate from Safari tabs.

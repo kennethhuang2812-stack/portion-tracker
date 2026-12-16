@@ -11,9 +11,10 @@ import { MEAL_LABEL } from '../lib/types';
 import { Icon, useEnergy, useLive, useSheets, useToast } from './core';
 import { FoodDetail, FoodEditor, FoodMeta, MacroLine, PortionSheet } from './food';
 import { SavedMealLogSheet, ScanSheet } from './log';
+import { IdeasList } from './ideas';
 import { MealEditor, RecipeEditor } from './recipes';
 
-type Seg = 'foods' | 'recipes' | 'meals';
+type Seg = 'foods' | 'recipes' | 'meals' | 'ideas';
 
 export function Foods({ date, meal }: { date: string; meal: Meal }) {
   const [seg, setSeg] = useState<Seg>('foods');
@@ -50,9 +51,9 @@ export function Foods({ date, meal }: { date: string; meal: Meal }) {
     <div className="screen no-actions">
       <h1 style={{ margin: '6px 0 12px' }}>Foods</h1>
       <div className="seg" role="tablist">
-        {(['foods', 'recipes', 'meals'] as Seg[]).map((s) => (
+        {(['foods', 'recipes', 'meals', 'ideas'] as Seg[]).map((s) => (
           <button key={s} role="tab" aria-pressed={seg === s} aria-selected={seg === s} onClick={() => setSeg(s)}>
-            {s === 'foods' ? 'Foods' : s === 'recipes' ? 'Recipes' : 'Meals'}
+            {s === 'foods' ? 'Foods' : s === 'recipes' ? 'Recipes' : s === 'meals' ? 'Meals' : 'Ideas'}
           </button>
         ))}
       </div>
@@ -108,6 +109,8 @@ export function Foods({ date, meal }: { date: string; meal: Meal }) {
           })}
         </div>
       </>}
+
+      {seg === 'ideas' && <IdeasList />}
 
       {seg === 'meals' && <>
         <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => push(<MealEditor />)}><Icon name="plus" /> New saved meal</button>
