@@ -6,6 +6,7 @@ import { dailyWeights, dataGaps, intakeAverage, rollingAverage, summariseDays, w
 import { allTargets } from '../lib/targets';
 import type { WeighIn } from '../lib/types';
 import { Field, Icon, NumInput, useEnergy, useLive, useToast } from './core';
+import { TrainingCard } from './training';
 
 const PERIODS = [4, 8, 12, 26];
 
@@ -34,6 +35,11 @@ export function Progress() {
   const rate = firstR && lastR && lastR.date !== firstR.date
     ? ((lastR.avg - firstR.avg) / ((new Date(lastR.date).getTime() - new Date(firstR.date).getTime()) / 86400000)) * 7 : undefined;
 
+  // Check-in uses the last 3 weeks only, whatever period is shown.
+  const recent = rolling.filter((r) => r.date >= addDays(end, -20));
+  const rate3 = recent.length > 1 && recent[0].date !== recent.at(-1)!.date
+    ? ((recent.at(-1)!.avg - recent[0].avg) / ((new Date(recent.at(-1)!.date).getTime() - new Date(recent[0].date).getTime()) / 86400000)) * 7 : undefined;
+
   return (
     <div className="screen no-actions">
       <h1 style={{ margin: '6px 0 12px' }}>Progress</h1>
@@ -59,6 +65,8 @@ export function Progress() {
         <div className="stat"><div className="l">Protein target hit · {weeks} wk</div><div className="v num">{all.proteinHitOf ? `${all.proteinHit}/${all.proteinHitOf}` : '—'}</div><div className="tiny muted">{all.proteinHitOf ? `${Math.round((all.proteinHit / all.proteinHitOf) * 100)}% of complete days` : 'needs complete days + target'}</div></div>
         <div className="stat"><div className="l">Days · {weeks} wk</div><div className="v num">{all.completeDays}</div><div className="tiny muted">complete · {all.partialDays} partial · {all.unloggedDays} unlogged</div></div>
       </div>
+
+      <TrainingCard start={start} end={end} weightRate={rate3} />
 
       {gaps.length > 0 && (
         <div className="card">

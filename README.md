@@ -16,6 +16,12 @@ No account and no server: your diary lives in your browser's IndexedDB. You can 
   - Weigh-ins in kg, with a clearly labelled 7-day rolling average.
   - Average intake from *complete* days only, protein target hit rate, and a week-by-week table of intake beside the trend.
   - Plain-language notes on what data is missing.
+- **Hevy link** (needs Hevy Pro): add your Hevy API key in Settings and Progress shows:
+  - a 2-week check-in with weight trend, waist and main lifts side by side, plus the matching line of your plan
+  - sessions, average minutes, working sets and volume per week
+  - your most-trained lifts, with the latest best set and its change against a session 2+ weeks earlier
+
+  The key stays on the device and is sent only to api.hevyapp.com. Portion only reads from Hevy.
 - **Settings**: goal and targets with an effective date, kcal/kJ display, JSON backup and restore, CSV diary export, and data-source credits.
 
 ## Run locally
